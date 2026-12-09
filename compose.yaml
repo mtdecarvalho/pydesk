@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pydesk}
+      POSTGRES_USER: ${POSTGRES_USER:-pydesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pydesk_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pydesk} -d ${POSTGRES_DB:-pydesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-tcc-pydesk-dev-key}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+      POSTGRES_DB: ${POSTGRES_DB:-pydesk}
+      POSTGRES_USER: ${POSTGRES_USER:-pydesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pydesk_dev}
+      POSTGRES_HOST: ${POSTGRES_HOST:-db}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      DJANGO_EMAIL_BACKEND: ${DJANGO_EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      DJANGO_EMAIL_HOST: ${DJANGO_EMAIL_HOST:-localhost}
+      DJANGO_EMAIL_PORT: ${DJANGO_EMAIL_PORT:-587}
+      DJANGO_EMAIL_USE_TLS: ${DJANGO_EMAIL_USE_TLS:-False}
+      DJANGO_EMAIL_USE_SSL: ${DJANGO_EMAIL_USE_SSL:-False}
+      DJANGO_EMAIL_USER: ${DJANGO_EMAIL_USER:-}
+      DJANGO_EMAIL_PASSWORD: ${DJANGO_EMAIL_PASSWORD:-}
+      DJANGO_DEFAULT_FROM_EMAIL: ${DJANGO_DEFAULT_FROM_EMAIL:-PyDesk <noreply@pydesk.local>}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-admin}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-admin@pydesk.local}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-Admin@123456}
+      DEMO_TECNICO_USERNAME: ${DEMO_TECNICO_USERNAME:-tecnico}
+      DEMO_TECNICO_EMAIL: ${DEMO_TECNICO_EMAIL:-tecnico@pydesk.local}
+      DEMO_TECNICO_PASSWORD: ${DEMO_TECNICO_PASSWORD:-Tecnico@123456}
+      DEMO_USUARIO_USERNAME: ${DEMO_USUARIO_USERNAME:-usuario}
+      DEMO_USUARIO_EMAIL: ${DEMO_USUARIO_EMAIL:-usuario@pydesk.local}
+      DEMO_USUARIO_PASSWORD: ${DEMO_USUARIO_PASSWORD:-Usuario@123456}
+
+volumes:
+  pgdata:

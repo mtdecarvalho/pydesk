@@ -164,7 +164,7 @@ class Ticket(models.Model):
         return reverse('ticket_detalhe', args=[str(self.id)])
 
     def __str__(self):
-        return f'{self.id} - {self.titulo} - {self.estado}'
+        return f'{self.id} - {self.titulo} - {self.get_estado_display()}'
 
     def save(self, *args, **kwargs):
         # Lista de estados que NÃO devem possuir solução, motivo de cancelamento ou data de encerramento
