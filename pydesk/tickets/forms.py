@@ -55,6 +55,12 @@ class ComentarioForm(TailwindFormMixin, ModelForm):
             ),
         }
 
+    def clean_comentario(self):
+        comentario = self.cleaned_data.get("comentario")
+        if not comentario or not comentario.strip():
+            raise ValidationError("O comentário não pode estar vazio.")
+        return comentario.strip()
+
 
 class CriarTicketForm(TailwindFormMixin, ModelForm):
     class Meta:
@@ -117,10 +123,16 @@ class TicketEmEsperaForm(TailwindFormMixin, ModelForm):
         model = Comentario
         fields = ["comentario"]
         widgets = {
-            "motivo": Textarea(
+            "comentario": Textarea(
                 attrs={
                     "rows": 4,
                     "placeholder": "Explique por que está colocando o ticket em espera...",
                 }
             ),
         }
+
+    def clean_comentario(self):
+        comentario = self.cleaned_data.get("comentario")
+        if not comentario or not comentario.strip():
+            raise ValidationError("O motivo para colocar o chamado em espera é obrigatório.")
+        return comentario.strip()

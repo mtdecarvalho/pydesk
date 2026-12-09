@@ -176,7 +176,7 @@ class Ticket(models.Model):
 
         # Se o estado atual for Aberto, Em Andamento ou Em Espera, limpa os campos de encerramento/cancelamento
         if self.estado in estados_ativos:
-            if self.estado == self.EscolhaEstado.ABERTO:
+            if self.estado == self.EscolhaEstado.ABERTO or self.estado == self.EscolhaEstado.EM_ESPERA:
                 if self.tecnico: self.tecnico = None
 
             self.solucao = None
